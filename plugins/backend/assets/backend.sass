@@ -242,13 +242,18 @@ a
     @include clean-ul
     justify-content: space-around
     z-index: 100
+    button.backend-list-action
+      appearance: none
+      padding: 0
+      font: inherit
+      cursor: pointer
     li.warn
-      a
+      a, button.backend-list-action
         border-bottom: 1px solid $red
     li.imp
-      a
+      a, button.backend-list-action
         font-weight: bolder
-    a
+    a, button.backend-list-action
       display: inline-block
       padding-left: 5px
       padding-right: 5px
@@ -263,7 +268,7 @@ a
       border: 1px solid transparent
       &.active
         color: $activeColor
-      &:hover
+      &:hover, &:focus-visible
         color: #fff
         opacity: 1
         background-color: rgba($c2, 1)
@@ -274,9 +279,9 @@ a
       right: 0
       li
         &:first-child
-          a
+          a, button.backend-list-action
             border-bottom-left-radius: 10px
-      a
+      a, button.backend-list-action
         border-radius: 0
 
   &.full

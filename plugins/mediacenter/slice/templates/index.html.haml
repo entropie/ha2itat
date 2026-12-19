@@ -1,0 +1,21 @@
+%h1 Mediacenter
+- if chapters.empty?
+  %p Noch keine Videos vorhanden.
+- chapters.group_by(&:collection).each do |collection, entries|
+  %h2= collection
+  - entries.each do |chapter|
+    - published = chapter.published?
+    - ids = {collection: collection, slug: chapter.slug}
+    %article.backend-list-entry
+      %h3= chapter.slug
+      %p= published ? "Veröffentlicht" : "Unveröffentlicht"
+      - if published
+        %a{href: chapter.url} Öffentliche Seite
+      - chapter.videos.each_with_index do |filename, index|
+        %details
+          %summary= filename
+          %video{controls: true, preload: "none", style: "max-width:100%;max-height:55vh", src: path(:backend_mediacenter_preview, **ids, variant: index)}
+      %form{method: "post", action: path(:backend_mediacenter_change, **ids)}
+        = _csrf_field
+        %button{type: "submit", name: "operation", value: published ? "unpublish" : "publish"}= published ? "Veröffentlichung zurücknehmen" : "Veröffentlichen"
+        %button{type: "submit", name: "operation", value: "delete", onclick: "return confirm('Dieses Kapitel mit allen Videoformaten und Untertiteln endgültig löschen?')"} Kapitel löschen

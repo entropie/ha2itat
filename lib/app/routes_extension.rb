@@ -66,6 +66,10 @@ module Ha2itat
         slice :entroment,       at: "/" # scope is "/backend/entroment"
       end
 
+      if slices.include?(:mediacenter)
+        slice :mediacenter, at: "/backend/mediacenter"
+      end
+
       if slices.include?(:polygram)
         slice :polygram,       at: "/"
         get '/polygram/*path', to: Rack::Files.new( Ha2itat.quart.media_path("polygram") )
