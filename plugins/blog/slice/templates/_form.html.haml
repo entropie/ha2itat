@@ -35,6 +35,12 @@
               .input-group
                 %span.input-group-addon= t.form.template
                 = templates_select(post)
+          .column.col-6.col-md-10.col-mx-auto
+            %label.form-label{for: "video_url"} Videodatei (Template video)
+            %input.form-input#video_url{type: "url", name: "video_url", value: post&.video_url, placeholder: "https://snobdog.de/media/…"}
+          .column.col-6.col-md-10.col-mx-auto
+            %label.form-label{for: "youtube_url"} YouTube (Template video)
+            %input.form-input#youtube_url{type: "url", name: "youtube_url", value: post&.youtube_url, placeholder: "https://www.youtube.com/watch?v=…"}
 
       .columns.ltop
         .column.col-2.col-mx-auto.acenter

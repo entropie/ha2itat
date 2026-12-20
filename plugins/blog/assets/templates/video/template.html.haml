@@ -1,0 +1,27 @@
+%header.post-head.video-head
+  - series = Array(Ha2itat.C(:video_series)).find { |group| group[:episodes].any? { |episode| episode[:slug] == target.slug } }
+  - if series
+    %nav.video-series{"aria-label" => series[:title]}
+      .series-title= "Videoreihe · #{series[:title]}"
+      - series[:episodes].each_with_index do |episode, index|
+        - current = episode[:slug] == target.slug
+        - href = episode[:url] || Hanami.app["routes"].path(:post, slug: episode[:slug])
+        %a{href: href, "aria-current" => (current ? "page" : nil)}
+          %span= index.zero? ? "▶" : index
+          = episode[:title]
+  %h1.title= title
+  - youtube = target.youtube_url.to_s.strip
+  - link = youtube.match?(%r{\Ahttps://(?:(?:www\.|m\.)?youtube\.com|youtu\.be)/\S+}i)
+  - if target.video_source? || link
+    %figure.post-video
+      - if target.video_source?
+        - video = target.video_url.strip
+        %video{controls: true, playsinline: true, preload: "none", poster: URI.join(video, "full.jpg").to_s, src: video}
+      - if link
+        %a{href: youtube} Auf YouTube ansehen
+  %p.subtitle= author
+  %span
+    %time.timeago{datetime: target.created_at.iso8601, title: target.to_human}= target.to_human
+    am
+    = target.to_human
+.post.content!= content

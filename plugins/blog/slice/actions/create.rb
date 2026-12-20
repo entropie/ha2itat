@@ -10,6 +10,8 @@ module Ha2itat::Slices
           optional(:slug).value(:string)
           optional(:image).value(:string)
           optional(:template).value(:string)
+          optional(:video_url).maybe(:string)
+          optional(:youtube_url).maybe(:string)
         end
 
         def handle(req, res)

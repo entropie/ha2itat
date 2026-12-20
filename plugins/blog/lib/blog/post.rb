@@ -92,10 +92,12 @@ module Plugins
         :tags        => Array,
         :image       => Image,
         :template    => String,
+        :video_url   => String,
+        :youtube_url => String,
         :user_id     => String
       }
 
-      OptionalAttributes = [:image, :template]
+      OptionalAttributes = [:image, :template, :video_url, :youtube_url]
 
       attr_reader :image, :adapter, *Attributes.keys
 
@@ -174,6 +176,9 @@ module Plugins
         rethash[:slug]       = slug
         rethash[:image]      = image if image
         rethash[:tags]       = tags
+        rethash[:template] = template if template
+        rethash[:video_url] = video_url if video_url
+        rethash[:youtube_url] = youtube_url if youtube_url
         rethash
       end
 
@@ -252,6 +257,10 @@ module Plugins
 
       def template
         @template
+      end
+
+      def video_source?
+        template == "video" && video_url.to_s.strip.match?(%r{\Ahttps://snobdog\.de/media/\S+}i)
       end
 
       def with_template(t = template)

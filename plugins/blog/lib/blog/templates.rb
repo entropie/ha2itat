@@ -1,3 +1,5 @@
+require "uri"
+require "haml"
 require "sass"
 module Plugins
 
@@ -121,7 +123,12 @@ module Plugins
           @javascript = javascript
           @styles     = styles
 
-          a = eval(ruby, binding)
+          layout = root("template.html.haml")
+          if File.file?(layout)
+            @result = Haml::Template.new(layout).render(self)
+          else
+            eval(ruby, binding)
+          end
           self
         end
 

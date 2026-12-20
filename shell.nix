@@ -41,6 +41,7 @@ in pkgs.mkShell {
     pkgs.automake
     pkgs.libtool
     pkgs.imagemagick
+    pkgs.python3Packages.weasyprint
 
     pkgs.nodejs_22
     pkgs.nodePackages.node-gyp
@@ -52,6 +53,7 @@ in pkgs.mkShell {
     pkgs.git
     pkgs.overmind
   ];
+  FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ pkgs.dejavu_fonts ]; };
   shellHook = ''
 
     ruby_api_version=$(ruby -e 'puts RbConfig::CONFIG["ruby_version"]')

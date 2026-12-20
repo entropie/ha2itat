@@ -1,0 +1,32 @@
+@media print {
+  @page { size: A4; margin: 20mm 19mm 22mm; }
+  body:has(#post) { display: block; min-height: 0; margin: 0; background: white; color: #181818; }
+  body:has(#post) :is(#header, #footer),
+  #post :is(img, picture, svg, video, audio, iframe, canvas, object, embed,
+            .post-image, .post-video, .video-series, .galleries-block, .flickr-group-box,
+            .post-footer, .related-posts, .timeago, .vgwort-counter, .footnote-backref) {
+    display: none !important;
+  }
+  #post, #post * {
+    background: none !important; box-shadow: none !important; text-shadow: none !important;
+    color: #181818 !important; max-width: none !important; position: static !important;
+  }
+  #post .post-head, #post .post-head h1.title, #post .post-text-block,
+  #post .content, #post .content :is(h2,h3,h4,li) { padding: 0 !important; margin: 0 0 8pt !important; text-align: left; }
+  #post .post-head h1.title { font-size: 21pt; }
+  #post .post-head .subtitle { margin: 0; }
+  #post { font: 11pt/1.5 serif; color: #181818; overflow-wrap: anywhere; }
+  #post .post-head { border-bottom: 1pt solid #999; padding-bottom: 10pt; margin-bottom: 15pt; }
+  #post .post-head, #post h1, #post h2, #post h3, #post h4 {
+    font-family: sans-serif; line-height: 1.25; break-after: avoid;
+  }
+  #post .post-head { font-size: 9.5pt; color: #555; }
+  #post .subtitle { display: inline; }
+  #post h1 { margin: 0 0 10pt; font-size: 21pt; color: #111; }
+  #post h2 { font-size: 15pt; margin: 18pt 0 6pt; }
+  #post h3 { font-size: 12pt; }
+  #post p { orphans: 3; widows: 3; margin: 0 0 8pt; }
+  #post a { color: inherit; }
+  #post pre { white-space: pre-wrap; }
+  #post .footnotes { font-size: 9pt; border-top: 1px solid #999; margin-top: 16pt; }
+}
