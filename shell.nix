@@ -66,12 +66,13 @@ in pkgs.mkShell {
     export GEM_HOME="$PWD/.bundle/gems-$ruby_api_version"
     export BUNDLE_PATH="$PWD/.bundle/bundle-$ruby_api_version"
     export GEM_PATH="$GEM_HOME:${bundler}/lib/ruby/gems/$ruby_api_version:${ruby}/lib/ruby/gems/$ruby_api_version"
-    export PATH="$GEM_HOME/bin:$PATH"
+    export PATH="$GEM_HOME/bin:$PATH:$project_dir/vendor/gems/ha2itat/bin"
 
     export SSH_AUTH_SOCK=${builtins.getEnv "SSH_AUTH_SOCK"}
     export HOME=${builtins.getEnv "HOME"}
 
     echo "[base: $project_name] Ruby version: $(ruby --version) $(bundle --version || true)"
+    echo "[sandbox] ha2itat-sandbox {enter|status|leave} (enter/leave on host only)"
 
 
     nix_roots="$HOME/.nix-roots"
