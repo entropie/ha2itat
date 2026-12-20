@@ -1,0 +1,140 @@
+#!/usr/bin/env ruby
+# Run from the project root. Stop codex-box before switching.
+require "open3"
+require "fileutils"
+require "tmpdir"
+
+def run(*args)
+  out, err, status = Open3.capture3(*args, stdin_data: "")
+  raise (err.strip.empty? ? "#{args.first} failed" : err.strip) unless status.success?
+  out.chomp
+end
+
+def git(path, *args)
+  run("git", "-C", path, *args)
+end
+
+def repository!(path)
+  raise "#{path}: expected an independent Git checkout" unless
+    File.directory?("#{path}/.git") && !File.symlink?("#{path}/.git") &&
+    git(path, "rev-parse", "--show-toplevel") == File.realpath(path)
+end
+
+def dirty?(path)
+  !git(path, "status", "--porcelain", "--untracked-files=no", "--ignore-submodules=untracked").empty?
+end
+
+def check(path, online)
+  repository!(path)
+  issues = []
+  issues << "tracked changes" if dirty?(path)
+  issues << "stash" unless git(path, "stash", "list").empty?
+  tips = if online
+    git(path, "fetch", "--no-tags", "--no-recurse-submodules", "origin")
+    git(path, "ls-remote", "--heads", "origin").lines.map { |l| l.split.first }
+  else
+    git(path, "for-each-ref", "--format=%(objectname)", "refs/remotes/origin/").lines.map(&:strip)
+  end
+  if tips.empty?
+    issues << "no origin branches"
+  else
+    count = git(path, "rev-list", "--count", "HEAD", "--branches", "--not", *tips)
+    issues << "#{count} unpushed commit(s)" unless count == "0"
+  end
+  issues
+rescue RuntimeError, SystemCallError => e
+  (issues || []) + [e.message]
+end
+
+def switch(path, to, backup)
+  raise "#{backup} already exists" if File.exist?(backup) || File.symlink?(backup)
+  File.rename(path, backup)
+  begin
+    File.rename(to, path)
+  rescue SystemCallError
+    File.rename(backup, path)
+    raise
+  end
+end
+
+def main(action)
+  repository!(".")
+  raise "Expected a project with vendor/gems" unless File.directory?("vendor/gems")
+  paths = ["media", "media-link", *Dir.glob("vendor/gems/*")].select { |p| File.symlink?(p) }
+  paths = paths.map { |p| p.delete_suffix("-link") }.uniq
+  raise "No symlinks or saved -link entries found" if paths.empty?
+  copies, links = paths.partition { |p| File.symlink?("#{p}-link") }
+  copies.each do |p|
+    raise "#{p}: missing or ambiguous copy" unless File.directory?(p) && !File.symlink?(p)
+  end
+
+  if action != "status"
+    raise "Run on the host" if File.exist?("/.dockerenv")
+    if system("command -v docker >/dev/null 2>&1")
+      running = run("docker", "--host", "unix:///var/run/docker.sock", "ps", "-q",
+                    "--filter", "label=io.codex-box.project=#{Dir.pwd}")
+      raise "Stop codex-box for this project first" unless running.empty?
+    end
+  end
+
+  if action == "enter"
+    links.each do |p|
+      repository!(p)
+      raise "#{p}: dirty source" if dirty?(p)
+      raise "#{p}-link already exists" if File.exist?("#{p}-link")
+      raise "#{p}: recursive copy" if Dir.pwd.start_with?(File.realpath(p) + "/")
+    end
+    links.each do |p|
+      puts "Copying #{p}"
+      Dir.mktmpdir(".sandbox-", File.dirname(p)) do |tmp|
+        target = "#{tmp}/repo"
+        run("cp", "-a", "--", File.realpath(p), target)
+        repository!(target)
+        raise "#{p}: dirty copy" if dirty?(target)
+        switch(p, target, "#{p}-link")
+      end
+    end
+    puts "Sandbox ready"
+    return
+  end
+
+  puts "Using cached origin refs (no fetch)" if action == "status"
+  blocked = false
+  [".", *paths].each do |p|
+    # Active symlinks point to originals. Never fetch into them or veto leave.
+    original = links.include?(p)
+    issues = check(p, action == "leave" && !original)
+    label = original ? " [symlink, info only]" : (p == "." ? "" : " [copy]")
+    puts "#{p}#{label}: #{issues.empty? ? 'OK' : issues.join(', ')}"
+    blocked = true if !original && !issues.empty?
+  end
+  copies.each do |p|
+    puts "#{p}: copy, original unavailable" unless File.directory?("#{p}-link")
+  end
+  raise "Checks failed" if blocked
+  return if action == "status" || copies.empty?
+
+  copies.each do |p|
+    repository!("#{p}-link")
+    raise "#{p}: origin differs from original" unless
+      git(p, "remote", "get-url", "origin") == git("#{p}-link", "remote", "get-url", "origin")
+  end
+  backup = Dir.mktmpdir("#{File.basename(Dir.pwd)}-sandbox-", File.dirname(Dir.pwd))
+  puts "Keeping copies in #{backup}"
+  copies.each do |p|
+    FileUtils.mkdir_p(File.dirname("#{backup}/#{p}"))
+    switch(p, "#{p}-link", "#{backup}/#{p}")
+  end
+end
+
+ARGV << "status" if ARGV.empty?
+abort "Usage: ha2itat-sandbox [enter|status|leave] (default: status)" unless
+  ARGV.size == 1 && %w[enter status leave].include?(ARGV.first)
+begin
+  File.open(".") do |dir|
+    raise "Another switch is running" unless dir.flock(File::LOCK_EX | File::LOCK_NB)
+    main(ARGV.first)
+  end
+rescue RuntimeError, SystemCallError => e
+  abort "ha2itat-sandbox: #{e.message}"
+end
