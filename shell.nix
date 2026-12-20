@@ -72,7 +72,7 @@ in pkgs.mkShell {
     export HOME=${builtins.getEnv "HOME"}
 
     echo "[base: $project_name] Ruby version: $(ruby --version) $(bundle --version || true)"
-    echo "[sandbox] ha2itat-sandbox {enter|status|leave} (enter/leave on host only)"
+    echo "[sandbox] ha2itat-sandbox [enter|status|leave] (default: status, enter/leave on host only)"
 
 
     nix_roots="$HOME/.nix-roots"
