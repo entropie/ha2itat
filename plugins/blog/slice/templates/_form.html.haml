@@ -41,6 +41,12 @@
           .column.col-6.col-md-10.col-mx-auto
             %label.form-label{for: "youtube_url"} YouTube (Template video)
             %input.form-input#youtube_url{type: "url", name: "youtube_url", value: post&.youtube_url, placeholder: "https://www.youtube.com/watch?v=…"}
+          .column.col-6.col-md-10.col-mx-auto
+            %label.form-label{for: "video_label"} Kurztitel der Folge
+            %input.form-input#video_label{name: "video_label", value: post&.video_label}
+          .column.col-6.col-md-10.col-mx-auto
+            %label.form-label{for: "series_title"} Titel der Videoreihe (einmal pro Reihe)
+            %input.form-input#series_title{name: "series_title", value: post&.series_title}
 
       .columns.ltop
         .column.col-2.col-mx-auto.acenter

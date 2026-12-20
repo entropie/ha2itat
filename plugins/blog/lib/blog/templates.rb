@@ -1,5 +1,6 @@
 require "uri"
 require "haml"
+require_relative "video_series"
 require "sass"
 module Plugins
 

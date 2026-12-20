@@ -92,12 +92,14 @@ module Plugins
         :tags        => Array,
         :image       => Image,
         :template    => String,
+        :video_label => String,
+        :series_title => String,
         :video_url   => String,
         :youtube_url => String,
         :user_id     => String
       }
 
-      OptionalAttributes = [:image, :template, :video_url, :youtube_url]
+      OptionalAttributes = [:image, :template, :video_url, :youtube_url, :video_label, :series_title]
 
       attr_reader :image, :adapter, *Attributes.keys
 
@@ -177,6 +179,8 @@ module Plugins
         rethash[:image]      = image if image
         rethash[:tags]       = tags
         rethash[:template] = template if template
+        rethash[:video_label] = video_label if video_label
+        rethash[:series_title] = series_title if series_title
         rethash[:video_url] = video_url if video_url
         rethash[:youtube_url] = youtube_url if youtube_url
         rethash
