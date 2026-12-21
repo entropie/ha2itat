@@ -1,4 +1,6 @@
-%header.post-head.video-head
+.video-cover
+  - if target.image
+    .post-image{style: target.image.css_background_definition}
   - series = Plugins::Blog::VideoSeries.for(target)
   - if series
     %nav.video-series{"aria-label" => series.title}
@@ -9,19 +11,24 @@
         - series.episodes.each do |episode|
           %a{href: episode.url, "aria-current" => (episode.slug == target.slug ? "page" : nil)}
             = episode.video_label.to_s.strip.empty? ? episode.title : episode.video_label
+%header.post-head.video-head
   %h1.title= title
+  %p.subtitle= author
+  %span
+    %time.timeago{datetime: target.created_at.iso8601, title: target.to_human}= target.to_human
+    am
+    = target.to_human
   - youtube = target.youtube_url.to_s.strip
   - link = youtube.match?(%r{\Ahttps://(?:(?:www\.|m\.)?youtube\.com|youtu\.be)/\S+}i)
   - if target.video_source? || link
     %figure.post-video
       - if target.video_source?
         - video = target.video_url.strip
-        %video{controls: true, playsinline: true, preload: "none", poster: URI.join(video, "full.jpg").to_s, src: video}
+        - portrait = video.sub(/(?=-720p\.mp4\z)/, "-portrait")
+        %video{controls: true, playsinline: true, preload: "none", poster: URI.join(video, "full.jpg").to_s}
+          - if portrait != video && !video.end_with?("-portrait-720p.mp4")
+            %source{media: "(max-width: 800px)", src: portrait, "data-poster" => URI.join(video, "portrait.jpg").to_s}
+          %source{src: video}
       - if link
         %a{href: youtube} Auf YouTube ansehen
-  %p.subtitle= author
-  %span
-    %time.timeago{datetime: target.created_at.iso8601, title: target.to_human}= target.to_human
-    am
-    = target.to_human
 .post.content!= content
