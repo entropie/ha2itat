@@ -4,14 +4,14 @@ require "open3"
 require "fileutils"
 require "tmpdir"
 
-def run(*args)
+def sandbox_run(*args)
   out, err, status = Open3.capture3(*args, stdin_data: "")
   raise (err.strip.empty? ? "#{args.first} failed" : err.strip) unless status.success?
   out.chomp
 end
 
 def git(path, *args)
-  run("git", "-C", path, *args)
+  sandbox_run("git", "-C", path, *args)
 end
 
 def repository!(path)
@@ -71,7 +71,7 @@ def main(action)
   if action != "status"
     raise "Run on the host" if File.exist?("/.dockerenv")
     if system("command -v docker >/dev/null 2>&1")
-      running = run("docker", "--host", "unix:///var/run/docker.sock", "ps", "-q",
+      running = sandbox_run("docker", "--host", "unix:///var/run/docker.sock", "ps", "-q",
                     "--filter", "label=io.codex-box.project=#{Dir.pwd}")
       raise "Stop codex-box for this project first" unless running.empty?
     end
@@ -88,7 +88,7 @@ def main(action)
       puts "Copying #{p}"
       Dir.mktmpdir(".sandbox-", File.dirname(p)) do |tmp|
         target = "#{tmp}/repo"
-        run("cp", "-a", "--", File.realpath(p), target)
+        sandbox_run("cp", "-a", "--", File.realpath(p), target)
         repository!(target)
         raise "#{p}: dirty copy" if dirty?(target)
         switch(p, target, "#{p}-link")
@@ -119,13 +119,30 @@ def main(action)
     raise "#{p}: origin differs from original" unless
       git(p, "remote", "get-url", "origin") == git("#{p}-link", "remote", "get-url", "origin")
   end
+  restore_links(copies)
+end
+
+def restore_links(copies)
   backup = Dir.mktmpdir("#{File.basename(Dir.pwd)}-sandbox-", File.dirname(Dir.pwd))
   puts "Keeping copies in #{backup}"
   copies.each do |p|
     FileUtils.mkdir_p(File.dirname("#{backup}/#{p}"))
     switch(p, "#{p}-link", "#{backup}/#{p}")
   end
+
+  failures = []
+  copies.each do |path|
+    puts "Pulling #{path}"
+    begin
+      puts git(path, "pull", "--ff-only")
+    rescue RuntimeError, SystemCallError => e
+      failures << "#{path}: #{e.message}"
+    end
+  end
+  raise "Links restored, but git pull failed:\n#{failures.join("\n")}" unless failures.empty?
 end
+
+return unless $PROGRAM_NAME == __FILE__
 
 ARGV << "status" if ARGV.empty?
 abort "Usage: ha2itat-sandbox [enter|status|leave] (default: status)" unless
