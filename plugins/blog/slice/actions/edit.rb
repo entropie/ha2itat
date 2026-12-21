@@ -12,6 +12,7 @@ module Ha2itat::Slices
           optional(:template).value(:string)
           optional(:video_label).maybe(:string)
           optional(:series_title).maybe(:string)
+          optional(:original_series_title).maybe(:string)
           optional(:video_url).maybe(:string)
           optional(:youtube_url).maybe(:string)
         end

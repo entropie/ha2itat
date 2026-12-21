@@ -82,14 +82,26 @@ module Plugins
                   .gsub(/^(•|\d+\.)\n+/, '\\1 ').gsub(/\n{3,}/, "\n\n").strip + "\n"
         end
 
+        def pdf_reference
+          url = Ha2itat.C(:blog_pdf_reference).to_s
+          return unless url.start_with?("https://")
+
+          label = url.delete_prefix("https://").delete_suffix("/")
+          %(<a class="pdf-reference" href="#{CGI.escapeHTML(url)}">#{CGI.escapeHTML(label)}</a>)
+        end
+
         def pdf
           title = CGI.escapeHTML(@article.at_css("h1")&.text.to_s)
           html = <<~HTML
             <!doctype html>
             <html lang="de"><head><meta charset="utf-8"><title>#{title}</title>
             <style>#{STYLES}
-            @page { @bottom-center { content: counter(page) " / " counter(pages); font: 9pt sans-serif; color: #666; } }
-            </style></head><body>#{@article.to_html}</body></html>
+            .pdf-reference { position: running(reference); font: 9pt sans-serif; color: #666; }
+            @page {
+              @bottom-left { content: element(reference); }
+              @bottom-center { content: counter(page) " / " counter(pages); font: 9pt sans-serif; color: #666; }
+            }
+            </style></head><body>#{pdf_reference}#{@article.to_html}</body></html>
           HTML
           bytes, error, status = Open3.capture3("weasyprint", "-e", "utf-8", "-", "-",
                                                 stdin_data: html, binmode: true)

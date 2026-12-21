@@ -45,8 +45,20 @@
             %label.form-label{for: "video_label"} Kurztitel der Folge
             %input.form-input#video_label{name: "video_label", value: post&.video_label}
           .column.col-6.col-md-10.col-mx-auto
-            %label.form-label{for: "series_title"} Titel der Videoreihe (einmal pro Reihe)
-            %input.form-input#series_title{name: "series_title", value: post&.series_title}
+            - series = Plugins::Blog::VideoSeries.for(post) unless post&.draft?
+            - series_title = series ? series.title : post&.series_title
+            %label.form-label{for: "series_title"} Titel der Videoreihe
+            %input.form-input#series_title{name: "series_title", value: series_title}
+            - if series
+              %input{type: "hidden", name: "original_series_title", value: series_title}
+              %small.form-input-hint Änderungen am Reihentitel gelten für alle Folgen.
+              %nav.series-members{"aria-label" => "Weitere Folgen"}
+                %strong Weitere Folgen
+                %ul
+                  - series.episodes.each do |episode|
+                    - next if episode.slug == post.slug
+                    %li
+                      %a{href: path(:backend_blog_edit, slug: episode.slug)}&= episode.title
 
       .columns.ltop
         .column.col-2.col-mx-auto.acenter

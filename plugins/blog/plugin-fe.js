@@ -1,4 +1,5 @@
 import "./assets/print.css"
+import "./assets/post-actions.js"
 
 document.querySelectorAll(".post-video source[data-poster]").forEach(source => {
   const video = source.parentElement

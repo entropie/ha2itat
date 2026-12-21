@@ -5,14 +5,21 @@ module Plugins
 
       attr_reader :title, :episodes
 
+      def self.release_for(post)
+        return unless post&.template.to_s == "video"
+
+        match = RELEASE.match(post.video_url.to_s.strip)
+        match if match && match[3].to_i.positive?
+      end
+
       def self.for(post)
-        release = RELEASE.match(post.video_url.to_s.strip)
+        release = release_for(post)
         return unless release
 
-        posts = Ha2itat.adapter(:blog).by_template(:video).reject(&:draft?)
+        posts = post.adapter.by_template(:video).reject(&:draft?)
         members = posts.filter_map do |other|
-          match = RELEASE.match(other.video_url.to_s.strip)
-          [match[3].to_i, other] if match && match[1] == release[1] && match[3].to_i.positive?
+          match = release_for(other)
+          [match[3].to_i, other] if match && match[1] == release[1]
         end
         return if members.size < 2
 

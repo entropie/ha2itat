@@ -4,7 +4,7 @@
   body:has(#post) :is(#header, #footer),
   #post :is(img, picture, svg, video, audio, iframe, canvas, object, embed,
             .post-image, .post-video, .video-series, .post-toc, .galleries-block, .flickr-group-box,
-            .post-footer, .related-posts, .timeago, .vgwort-counter, .footnote-backref) {
+            .post-actions, .post-footer, .related-posts, .timeago, .vgwort-counter, .footnote-backref) {
     display: none !important;
   }
   #post, #post * {

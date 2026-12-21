@@ -138,6 +138,16 @@ module Plugins
             for_yaml
           end
 
+          # A series rename must not rewrite the other articles or their timestamps.
+          def update_series_title(series, source)
+            series.episodes.each do |episode|
+              next if episode.slug == source.slug || episode.series_title == source.series_title
+
+              episode.update(series_title: source.series_title)
+              write(repository_path(episode.filename), YAML.dump(episode.for_yaml))
+            end
+          end
+
           def setup_post(post_or_draft)
 
             for_yaml = post_or_draft.for_yaml
