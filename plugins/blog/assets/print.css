@@ -3,7 +3,7 @@
   body:has(#post) { display: block; min-height: 0; margin: 0; background: white; color: #181818; }
   body:has(#post) :is(#header, #footer),
   #post :is(img, picture, svg, video, audio, iframe, canvas, object, embed,
-            .post-image, .post-video, .video-series, .galleries-block, .flickr-group-box,
+            .post-image, .post-video, .video-series, .post-toc, .galleries-block, .flickr-group-box,
             .post-footer, .related-posts, .timeago, .vgwort-counter, .footnote-backref) {
     display: none !important;
   }

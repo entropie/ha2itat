@@ -51,7 +51,7 @@ module Plugins
           @article = article
           # Never load embedded resources from the article during export.
           article.css("script, style, link, base, meta, img, picture, svg, video, audio, iframe, object, embed, canvas,
-                       .post-image, .video-series, .post-video, .galleries-block, .flickr-group-box, .vgwort-counter,
+                       .post-image, .video-series, .post-toc, .post-video, .galleries-block, .flickr-group-box, .vgwort-counter,
                        .post-footer, .related-posts, .timeago, .footnote-backref").remove
           article.xpath("descendant-or-self::*").each do |node|
             node.attribute_nodes.each do |attribute|

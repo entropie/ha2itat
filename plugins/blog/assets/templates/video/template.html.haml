@@ -25,10 +25,25 @@
       - if target.video_source?
         - video = target.video_url.strip
         - portrait = video.sub(/(?=-720p\.mp4\z)/, "-portrait")
+        - has_formats = portrait != video && !video.end_with?("-portrait-720p.mp4")
         %video{controls: true, playsinline: true, preload: "none", poster: URI.join(video, "full.jpg").to_s}
-          - if portrait != video && !video.end_with?("-portrait-720p.mp4")
+          - if has_formats
             %source{media: "(max-width: 800px)", src: portrait, "data-poster" => URI.join(video, "portrait.jpg").to_s}
           %source{src: video}
-      - if link
-        %a{href: youtube} Auf YouTube ansehen
+      %figcaption.video-actions
+        - if link
+          %a{href: youtube} Auf YouTube ansehen
+        - if has_formats
+          .video-formats{role: "group", "aria-label" => "Videoformat", hidden: true}
+            - {"wide" => "Querformat", "portrait" => "Hochformat"}.each do |format, label|
+              %button{type: "button", "data-format" => format, "aria-label" => label, title: label}
+- headings = Nokogiri::HTML.fragment(content).css("h1[id], h2[id], h3[id], h4[id], h5[id], h6[id]")
+- unless headings.empty?
+  %details.post-toc
+    %summary
+      Inhaltsverzeichnis
+      %small= "#{headings.size} Abschnitte"
+    %nav{"aria-label" => "Inhaltsverzeichnis"}
+      - headings.each do |heading|
+        %a{href: "##{heading['id']}", class: "toc-#{heading.name}"}= heading.text.strip
 .post.content!= content
