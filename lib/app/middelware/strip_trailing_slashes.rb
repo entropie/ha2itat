@@ -1,25 +1,29 @@
 module Ha2itat
   module Middleware
     class StripTrailingSlash
-      def initialize(app)
+      def initialize(app, router: nil)
         @app = app
+        @router = router
       end
 
       def call(env)
-        req = Rack::Request.new(env)
-        path = req.path
+        path = env["PATH_INFO"].to_s
+        return @app.call(env) unless path.end_with?("/") && path != "/"
 
-        if req.get? && path != "/" && path.end_with?("/")
-          location = path.sub(%r{/+$}, "")
-          location = "/" if location.empty?
+        canonical = path.sub(%r{/+\z}, "")
+        location = "#{env['SCRIPT_NAME']}#{canonical}"
+        query = env["QUERY_STRING"].to_s
+        # Only redirect to a local path, even for malformed request targets.
+        return @app.call(env) unless location.start_with?("/") && !location.start_with?("//")
+        return @app.call(env) if location.match?(/[\\?#[:cntrl:]]/) || query.match?(/[[:cntrl:]]/)
 
-          query = req.query_string
-          location = "#{location}?#{query}" unless query.empty?
+        # Recognition can modify PATH_INFO for mounted apps. Leave the real request intact.
+        router = @router || Hanami.app.router
+        return @app.call(env) if router.recognize(env.dup).routable?
+        return @app.call(env) unless router.recognize(env.merge("PATH_INFO" => canonical)).routable?
 
-          return [301, { "Location" => location, "Content-Type" => "text/plain" }, ["Redirecting..."]]
-        end
-
-        @app.call(env)
+        location << "?" << query unless query.empty?
+        [308, { "Location" => location, "Content-Length" => "0" }, []]
       end
     end
   end

@@ -27,6 +27,7 @@ module Ha2itat
     Slice = proc {
       config.actions.content_security_policy = false
       config.middleware.use Ha2itat::Middelware::SecureHeaders
+      config.middleware.use Ha2itat::Middleware::StripTrailingSlash
 
       # environment(:production) do
       # end
