@@ -23,7 +23,7 @@ module Ha2itat
         return @app.call(env) unless router.recognize(env.merge("PATH_INFO" => canonical)).routable?
 
         location << "?" << query unless query.empty?
-        [308, { "Location" => location, "Content-Length" => "0" }, []]
+        [307, { "Location" => location, "Cache-Control" => "no-store", "Content-Length" => "0" }, []]
       end
     end
   end

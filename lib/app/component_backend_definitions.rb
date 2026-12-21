@@ -26,8 +26,11 @@ module Ha2itat
 
     Slice = proc {
       config.actions.content_security_policy = false
-      config.middleware.use Ha2itat::Middelware::SecureHeaders
-      config.middleware.use Ha2itat::Middleware::StripTrailingSlash
+      # The app and every plugin share this configuration block.
+      if self < Hanami::App
+        config.middleware.use Ha2itat::Middelware::SecureHeaders
+        config.middleware.use Ha2itat::Middleware::StripTrailingSlash
+      end
 
       # environment(:production) do
       # end
