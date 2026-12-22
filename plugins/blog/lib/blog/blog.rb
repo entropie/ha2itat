@@ -6,6 +6,7 @@ require_relative "filter"
 require_relative "export"
 require_relative "vgwort"
 require_relative "templates"
+require_relative "template_form"
 require_relative "readapi"
 
 module Plugins

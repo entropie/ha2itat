@@ -3,6 +3,18 @@ import "./assets/blog.sass"
 const form = document.getElementById("blog-post-form")?.form
 
 if (form) {
+  const selector = form.querySelector('select[name="template"]')
+  const groups = form.querySelectorAll("fieldset[data-template]")
+  if (selector && groups.length) {
+    function showTemplateFields() {
+      groups.forEach(group => {
+        group.hidden = group.disabled = group.dataset.template !== selector.value
+      })
+    }
+    selector.addEventListener("change", showTemplateFields)
+    showTemplateFields()
+  }
+
   let prefix = false
   let timer
 

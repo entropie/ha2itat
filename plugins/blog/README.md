@@ -31,3 +31,24 @@ The export excludes images, media, navigation and editing controls.
 The PDF renderer needs the `weasyprint` executable and fonts, provided by
 the ha2itat Nix shell. The frontend plugin entry imports `assets/print.css`
 for browser printing. Rebuild the frontend after enabling the plugin.
+
+## Optional project forms
+
+Put a Haml partial named `form.html.haml` next to the project's template
+in `media/templates/<name>/`. Register it in `config/h2-ext.rb` after the
+blog plugin loads. For example, a recipe template might use:
+
+```ruby
+Plugins::Blog.register_template_form(:recipe, fields: %i[servings prep_time])
+```
+
+The partial receives `post` (nil on creation) and renders the extra inputs
+inside the existing form. Use the field names as input names. Each field
+is an optional string, stored on the post and preserved across publishing.
+Choose unique names that do not overlap with built-in post attributes.
+Only the selected template receives submitted values.
+
+For custom processing, register `handler: MyForm` and optionally
+`transient: %i[previous_value]`. The handler receives the previous post
+and mutable field values in its constructor, followed by
+`after_save(post, adapter)` on success. Transient values are never stored.

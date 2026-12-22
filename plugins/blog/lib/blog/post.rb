@@ -92,14 +92,10 @@ module Plugins
         :tags        => Array,
         :image       => Image,
         :template    => String,
-        :video_label => String,
-        :series_title => String,
-        :video_url   => String,
-        :youtube_url => String,
         :user_id     => String
       }
 
-      OptionalAttributes = [:image, :template, :video_url, :youtube_url, :video_label, :series_title]
+      OptionalAttributes = [:image, :template]
 
       attr_reader :image, :adapter, *Attributes.keys
 
@@ -179,10 +175,12 @@ module Plugins
         rethash[:image]      = image if image
         rethash[:tags]       = tags
         rethash[:template] = template if template
-        rethash[:video_label] = video_label if video_label
-        rethash[:series_title] = series_title if series_title
-        rethash[:video_url] = video_url if video_url
-        rethash[:youtube_url] = youtube_url if youtube_url
+        Blog.template_forms.each_value do |form|
+          form.fields.each do |key|
+            value = public_send(key)
+            rethash[key] = value unless value.nil?
+          end
+        end
         rethash
       end
 
@@ -263,13 +261,9 @@ module Plugins
         @template
       end
 
-      def video_source?
-        template == "video" && video_url.to_s.strip.match?(%r{\Ahttps://snobdog\.de/media/\S+}i)
-      end
-
       def with_template(t = template)
         templ = (t || template).to_sym
-        Blog.templates(Blog.template_path)[templ].apply(self)
+        Blog.templates[templ].apply(self)
       end
 
       def for_yaml

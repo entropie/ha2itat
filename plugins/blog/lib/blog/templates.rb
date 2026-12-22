@@ -1,13 +1,17 @@
 require "uri"
 require "haml"
-require_relative "video_series"
 require "sass"
 module Plugins
 
   module Blog
 
-    def self.templates(path = Blog.template_path || Blog::TEMPLATE_PATH)
-      Templates::Templates.read(path)
+    def self.templates(path = template_path)
+      templates = Templates::Templates.read(path)
+      return templates if template_forms.empty?
+
+      defaults = Ha2itat.root("plugins/blog/assets/templates").to_s
+      Templates::Templates.read(defaults).each { |name, template| templates[name] ||= template }
+      templates
     end
 
     module Templates

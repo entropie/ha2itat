@@ -35,30 +35,13 @@
               .input-group
                 %span.input-group-addon= t.form.template
                 = templates_select(post)
-          .column.col-6.col-md-10.col-mx-auto
-            %label.form-label{for: "video_url"} Videodatei (Template video)
-            %input.form-input#video_url{type: "url", name: "video_url", value: post&.video_url, placeholder: "https://snobdog.de/media/…"}
-          .column.col-6.col-md-10.col-mx-auto
-            %label.form-label{for: "youtube_url"} YouTube (Template video)
-            %input.form-input#youtube_url{type: "url", name: "youtube_url", value: post&.youtube_url, placeholder: "https://www.youtube.com/watch?v=…"}
-          .column.col-6.col-md-10.col-mx-auto
-            %label.form-label{for: "video_label"} Kurztitel der Folge
-            %input.form-input#video_label{name: "video_label", value: post&.video_label}
-          .column.col-6.col-md-10.col-mx-auto
-            - series = Plugins::Blog::VideoSeries.for(post) unless post&.draft?
-            - series_title = series ? series.title : post&.series_title
-            %label.form-label{for: "series_title"} Titel der Videoreihe
-            %input.form-input#series_title{name: "series_title", value: series_title}
-            - if series
-              %input{type: "hidden", name: "original_series_title", value: series_title}
-              %small.form-input-hint Änderungen am Reihentitel gelten für alle Folgen.
-              %nav.series-members{"aria-label" => "Weitere Folgen"}
-                %strong Weitere Folgen
-                %ul
-                  - series.episodes.each do |episode|
-                    - next if episode.slug == post.slug
-                    %li
-                      %a{href: path(:backend_blog_edit, slug: episode.slug)}&= episode.title
+
+      - if Ha2itat.C(:blog_use_templates)
+        - Plugins::Blog.template_forms.each do |name, form|
+          - selected = post&.template.to_s == name
+          %fieldset.template-fields{"data-template" => name, hidden: !selected, disabled: !selected}
+            .columns
+              = form.render(self, selected ? post : nil)
 
       .columns.ltop
         .column.col-2.col-mx-auto.acenter

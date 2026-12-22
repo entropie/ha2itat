@@ -17,11 +17,11 @@ module Ha2itat::Slices::Blog
           params[:template] = nil
         end
 
-        previous_title = params.delete(:original_series_title)
-        previous_release = Plugins::Blog::VideoSeries.release_for(post)
-        if previous_title && params[:series_title].to_s.strip == previous_title
-          params.delete(:series_title)
-        end
+        form = Plugins::Blog.template_forms[template.to_s]
+        fields = params.slice(*Plugins::Blog.template_params)
+        params = params.except(*fields.keys)
+        extension = form&.prepare(post, fields)
+        params.merge!(fields.slice(*form.fields)) if form
 
         pimg = params.delete(:image)
         post = adapter.update_or_create(params)
@@ -29,14 +29,8 @@ module Ha2itat::Slices::Blog
         if pimg
           adapter.upload(post, pimg[:tempfile])
         end
-        release = Plugins::Blog::VideoSeries.release_for(post)
-        if release && previous_release && release[1] == previous_release[1] && params.key?(:series_title) && !post.draft?
-          series = Plugins::Blog::VideoSeries.for(post)
-          title = params[:series_title].to_s.strip
-          post.update(series_title: title.empty? ? nil : title)
-        end
         adapter.with_user(session_user(req)).store(post)
-        adapter.update_series_title(series, post) if series
+        extension&.after_save(post, adapter)
         return post
       end
       post

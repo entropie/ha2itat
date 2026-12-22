@@ -10,10 +10,7 @@ module Ha2itat::Slices
           optional(:slug).value(:string)
           optional(:image).value(:string)
           optional(:template).value(:string)
-          optional(:video_label).maybe(:string)
-          optional(:series_title).maybe(:string)
-          optional(:video_url).maybe(:string)
-          optional(:youtube_url).maybe(:string)
+          Plugins::Blog.template_params.each { |key| optional(key).maybe(:string) }
         end
 
         def handle(req, res)
